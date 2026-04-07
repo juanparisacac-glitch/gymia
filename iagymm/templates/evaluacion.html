@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Evaluación Inicial</title>
+
+    <style>
+        body {
+            background: #0f0f0f;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            color: white;
+            margin: 0;
+            padding: 0;
+        }
+
+        .box {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 25px;
+            background: #1a1a1a;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0, 195, 255, 0.4);
+            border: 1px solid #0aefff;
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: #0aefff;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 8px;
+            border: 1px solid #0aefff;
+            background: #111;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            background: #0aefff;
+            color: #000;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #08cce3;
+            transform: scale(1.03);
+        }
+
+        #codigo {
+            background: #0b0b0b;
+            border: 1px solid #0aefff;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        #respuesta {
+            background: #111;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            min-height: 80px;
+            border: 1px solid #0aefff55;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>EVALUACIÓN INICIAL</h2>
+
+    <form id="form-evaluacion">
+        {% csrf_token %}
+
+        <input name="edad" placeholder="Edad" required>
+        <input name="peso" placeholder="Peso (kg)" required>
+        <input name="estatura" placeholder="Estatura (cm)" required>
+        <input name="objetivo" placeholder="Objetivo (Ej: bajar grasa, ganar músculo)" required>
+
+        <label>Tipo de Entrenamiento:</label>
+        <select id="tipo_evaluacion" name="tipo" required>
+            <option value="gym">Gym</option>
+            <option value="calistenia">Calistenia</option>
+        </select>
+
+        <button type="submit">Generar Evaluación</button>
+    </form>
+
+    <h3>Resultados</h3>
+    <div id="respuesta">Aquí aparecerá tu evaluación...</div>
+
+    <h3>Tu Código Personalizado</h3>
+    <input id="codigo" readonly placeholder="Se mostrará aquí">
+
+    <div class="btn-group">
+        <button id="copiar">Copiar Código</button>
+        <button id="ir-rutina">Ir al Generador de Rutinas</button>
+    </div>
+
+</div>
+
+
+<script>
+document.getElementById("form-evaluacion").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const form = new FormData(this);
+
+    const res = await fetch("{% url 'evaluacion' %}", {
+        method: "POST",
+        body: form
+    });
+
+    const data = await res.json();
+
+    document.getElementById("respuesta").innerText = data.respuesta || "Sin respuesta";
+    document.getElementById("codigo").value = data.codigo || "";
+});
+
+document.getElementById("copiar").addEventListener("click", function(){
+    const c = document.getElementById("codigo");
+    c.select();
+    navigator.clipboard.writeText(c.value);
+    alert("Código copiado 💪🔥");
+});
+
+document.getElementById("ir-rutina").addEventListener("click", function(){
+    window.location.href = "{% url 'rutina' %}";
+});
+</script>
+
+</body>
+</html>

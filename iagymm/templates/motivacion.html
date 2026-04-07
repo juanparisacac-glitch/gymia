@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Motivación</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>🔥 Motivación Fitness</h1>
+
+    <!-- Cuadro para escribir cómo te sientes -->
+    <form id="form-motivacion">
+        <label>¿Cómo te sientes hoy?</label><br>
+        <textarea id="estado" name="estado" rows="3" placeholder="Ej: cansado, desmotivado, con energía..."></textarea>
+
+        <button type="submit" style="margin-top:10px;">Enviar</button>
+    </form>
+
+    <!-- Aquí aparecerá la respuesta -->
+    <div id="respuesta-box" class="motivation-box" style="margin-top:20px; display:none;"></div>
+
+    <a href="/">
+        <button style="margin-top:20px;">Volver al Inicio</button>
+    </a>
+</div>
+
+<script>
+// Enviar formulario por AJAX (sin recargar la página)
+document.getElementById("form-motivacion").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let estado = document.getElementById("estado").value;
+
+    fetch("", {
+        method: "POST",
+        headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: new URLSearchParams({estado: estado})
+    })
+    .then(res => res.json())
+    .then(data => {
+        let box = document.getElementById("respuesta-box");
+        box.style.display = "block";
+        box.innerHTML = data.respuesta;
+    });
+});
+</script>
+
+</body>
+</html>

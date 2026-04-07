@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Generador de Rutinas</title>
+
+    <style>
+        body {
+            background: #0f0f0f;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            color: white;
+            margin: 0;
+            padding: 0;
+        }
+
+        .box {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 25px;
+            background: #1a1a1a;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0, 195, 255, 0.4);
+            border: 1px solid #0aefff;
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: #0aefff;
+            font-weight: bold;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 8px;
+            border: 1px solid #0aefff;
+            background: #111;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            background: #0aefff;
+            color: #000;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #08cce3;
+            transform: scale(1.03);
+        }
+
+        #resultado_rutina {
+            background: #111;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            border: 1px solid #0aefff55;
+            min-height: 80px;
+        }
+
+        hr {
+            border: 1px solid #0aefff55;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>GENERADOR DE RUTINA</h2>
+
+    <h3>Opción A — Usar Código de Evaluación</h3>
+    <form id="form-codigo">
+        {% csrf_token %}
+        <input id="codigo_eval" name="codigo_eval" placeholder="Pega tu código aquí">
+        <button type="submit">Generar con Código</button>
+    </form>
+
+    <hr>
+
+    <h3>Opción B — Llenado Manual</h3>
+    <form id="form-manual">
+        {% csrf_token %}
+        <input name="nivel" placeholder="Nivel (Ej: principiante)" required>
+        <input name="dias" placeholder="Días por semana" required>
+        <input name="preferencia" placeholder="gym / calistenia" required>
+        <button type="submit">Generar Manualmente</button>
+    </form>
+
+    <h3>Rutina Generada</h3>
+    <div id="resultado_rutina">Aquí aparecerá tu rutina...</div>
+</div>
+
+<script>
+async function enviar(formElement) {
+    const form = new FormData(formElement);
+
+    const res = await fetch("{% url 'rutina' %}", {
+        method: "POST",
+        body: form
+    });
+
+    const data = await res.json();
+    document.getElementById("resultado_rutina").innerText = data.respuesta || "Sin respuesta";
+}
+
+document.getElementById("form-codigo").addEventListener("submit", function(e){
+    e.preventDefault();
+    enviar(this);
+});
+
+document.getElementById("form-manual").addEventListener("submit", function(e){
+    e.preventDefault();
+    enviar(this);
+});
+</script>
+
+</body>
+</html>
